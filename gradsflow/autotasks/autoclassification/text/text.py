@@ -87,17 +87,4 @@ class AutoTextClassifier(AutoClassifier):
             optimizer [str]: PyTorch Optimizers. Check `AutoImageClassification._OPTIMIZER_INDEX`
             learning_rate [float]: Learning rate for the model.
         """
-        from flash.text.classification import TextClassifier
-        from torchmetrics import Accuracy
-
-        backbone = config["backbone"]
-        optimizer = config["optimizer"]
-        learning_rate = config["lr"]
-
-        return TextClassifier(
-            self.num_classes,
-            backbone=backbone,
-            optimizer=self._OPTIMIZER_INDEX[optimizer],
-            learning_rate=learning_rate,
-            metrics=Accuracy(num_classes=self.num_classes),
-        )
+        pass

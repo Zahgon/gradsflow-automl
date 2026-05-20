@@ -78,14 +78,4 @@ class AutoSummarization(AutoClassifier):
             optimizer [str]: PyTorch Optimizers. Check `AutoImageClassification._OPTIMIZER_INDEX`
             learning_rate [float]: Learning rate for the model.
         """
-        from flash.text.seq2seq import SummarizationTask
-
-        backbone = config["backbone"]
-        optimizer = config["optimizer"]
-        learning_rate = config["lr"]
-
-        return SummarizationTask(
-            backbone=backbone,
-            optimizer=self._OPTIMIZER_INDEX[optimizer],
-            learning_rate=learning_rate,
-        )
+        pass

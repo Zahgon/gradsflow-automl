@@ -53,74 +53,22 @@ class CallbackRunner(Callback):
         except KeyError:
             raise NotImplementedError(f"callback is not implemented {callback}")
 
-    def available_callbacks(self):
-        return list(self._AVAILABLE_CALLBACKS.keys())
 
-    def on_train_epoch_end(self, *args, **kwargs):
-        for _, callback in self.callbacks.items():
-            callback.on_train_epoch_end(*args, **kwargs)
 
-    def on_train_epoch_start(self):
-        for _, callback in self.callbacks.items():
-            callback.on_train_epoch_start()
 
-    def on_fit_start(self):
-        for _, callback in self.callbacks.items():
-            callback.on_fit_start()
 
-    def on_fit_end(
-        self,
-    ):
-        for _, callback in self.callbacks.items():
-            callback.on_fit_end()
 
-    def on_val_epoch_start(
-        self,
-    ):
-        for _, callback in self.callbacks.items():
-            callback.on_val_epoch_start()
 
-    def on_val_epoch_end(self, *args, **kwargs):
-        for _, callback in self.callbacks.items():
-            callback.on_val_epoch_end(*args, **kwargs)
 
-    def on_train_step_start(self):
-        for _, callback in self.callbacks.items():
-            callback.on_train_step_start()
 
-    def on_train_step_end(self, *args, **kwargs):
-        for _, callback in self.callbacks.items():
-            callback.on_train_step_end(*args, **kwargs)
 
-    def on_val_step_start(self):
-        for _, callback in self.callbacks.items():
-            callback.on_val_step_start()
 
-    def on_val_step_end(self, *args, **kwargs):
-        for _, callback in self.callbacks.items():
-            callback.on_val_step_end(*args, **kwargs)
 
-    def on_epoch_start(self):
-        for _, callback in self.callbacks.items():
-            callback.on_epoch_start()
 
-    def on_epoch_end(self):
-        for _, callback in self.callbacks.items():
-            callback.on_epoch_end()
 
-    def on_forward_start(self):
-        for _, callback in self.callbacks.items():
-            callback.on_forward_start()
 
-    def on_forward_end(self):
-        for _, callback in self.callbacks.items():
-            callback.on_forward_end()
 
     def clean(self, keep: Optional[Union[List[str], str]] = None):
         """Remove all the callbacks except callback names provided in keep"""
-        for _, callback in self.callbacks.items():
-            callback.clean()
-        not_keep = set(self.callbacks.keys()) - set(listify(keep))
-        for key in not_keep:
-            self.callbacks.pop(key)
+        pass
         # self.callbacks = OrderedDict(list(self.callbacks.items())[0:1])

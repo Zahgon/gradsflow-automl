@@ -70,11 +70,6 @@ class AutoModelV2:
         self.analysis = None
         self._non_domain_config = {"compile": {}}
 
-    def _register_model(self, object_name: str, variable: Any):
-        if isinstance(variable, (Domain, ComplexObject)):
-            self.tuner.update_search_space(object_name, variable)
-            return State.TUNER
-        return ray.put(variable)
 
     # skipcq: PYL-W0613
     def compile(
@@ -97,80 +92,10 @@ class AutoModelV2:
 
     def _get_learner(self, hparams, tuner):
         """Fetch learner from tuner or self.learner"""
-        if self.learner == State.TUNER:
-            idx = hparams.get(LEARNER)
-            learner = tuner.get(LEARNER).get_complex_object(idx)
-        else:
-            learner = ray.get(self.learner)
-
-        return learner
+        pass
 
     def build_model(self, hparams, tuner) -> Model:
         """build and compile Model"""
-        learner = self._get_learner(hparams, tuner)
-        model = Model(learner)
+        pass
 
-        compile_args = set(inspect.getfullargspec(model.compile).args)
-        compile_args.remove("self")
-        domain_compile_args = {k: v for k, v in hparams.items() if k in compile_args}
-        logger.debug(self._non_domain_config)
-        logger.debug(domain_compile_args)
 
-        model.compile(
-            **self._non_domain_config["compile"],
-            **domain_compile_args,
-        )
-
-        return model
-
-    def trainable(
-        self, search_space: Dict[str, Domain], autodataset: AutoDataset, epochs: int, tuner: Tuner, fit_config: dict
-    ):
-        model: Model = self.build_model(search_space, tuner)
-
-        model.fit(
-            autodataset,
-            max_epochs=epochs,
-            callbacks=["tune_checkpoint", "tune_report"],
-            show_progress=False,
-            **fit_config,
-        )
-
-    def hp_tune(
-        self,
-        tuner: Tuner,
-        autodataset,
-        epochs: int = 1,
-        n_trials=10,
-        gpu=None,
-        cpu=None,
-        time: int = None,
-        resume=False,
-        trainer_config: Optional[dict] = None,
-        ray_config: Optional[dict] = None,
-    ):
-        trainer_config = trainer_config or {}
-        resources_per_trial = {}
-        ray_config = ray_config or {}
-        if gpu:
-            resources_per_trial["gpu"] = gpu
-        if cpu:
-            resources_per_trial["cpu"] = cpu
-        self.tuner.union(tuner)
-        search_space = self.tuner.value
-        analysis = tune.run(
-            tune.with_parameters(
-                self.trainable, autodataset=autodataset, epochs=epochs, tuner=tuner, fit_config=trainer_config
-            ),
-            num_samples=n_trials,
-            metric=self.optimization_metric,
-            mode=self.mode,
-            config=search_space,
-            resources_per_trial=resources_per_trial,
-            resume=resume,
-            time_budget_s=time,
-            checkpoint_at_end=True,
-            **ray_config,
-        )
-        self.analysis = analysis
-        logger.info(f"🎉 Best HyperParameters found: {analysis.best_config}")

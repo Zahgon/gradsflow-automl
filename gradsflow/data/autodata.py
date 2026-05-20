@@ -118,28 +118,9 @@ class AutoDataset(BaseAutoDataset, DataMixin):
 
         self.meta["num_classes"] = self.num_classes
 
-    @property
-    def dataloader_length(self) -> Dict[str, Union[int, None]]:
-        return {"train": self._train_dataloader_length, "val": self._val_dataloader_length}
 
-    @property
-    def device_setup_status(self):
-        return self.meta.get("device_setup_status")
 
-    @device_setup_status.setter
-    def device_setup_status(self, value: bool = True):
-        logger.debug("setting device setup=True")
-        self.meta["device_setup_status"] = value
 
-    def setup_data(self, accelerator: Fabric) -> None:
-        if accelerator is None:
-            warnings.warn("Accelerator is None, skipped data preparation!")
-            return
-        self._train_dataloader = accelerator.setup_dataloaders(self._train_dataloader)
-        if self._val_dataloader:
-            self._val_dataloader = accelerator.setup_dataloaders(self._val_dataloader)
-        self.device_setup_status = True
-        self.device = accelerator.device
 
     def _fetch(self, data, device_mapper: Optional[Callable] = None):
         """

@@ -21,39 +21,10 @@ from gradsflow.callbacks.base import Callback
 class TrainEvalCallback(Callback):
     _name = "TrainEvalCallback"
 
-    def on_train_step_start(self):
-        self.model.optimizer.zero_grad()
 
-    def on_train_step_end(self, *args, outputs: dict = None, **kwargs):
-        MODE = "train"
-        # ----- AUTO OPTIMIZATION -----
-        if not self.model.disable_auto_optimization:
-            self.model.backward(outputs["loss"])
-            self.model.optimizer.step()
 
-        # ----- METRIC UPDATES -----
-        tracker = self.model.tracker
-        loss = outputs["loss"]
-        tracker.track_loss(loss, mode=MODE)
-        tracker.track_metrics(outputs.get("metrics", {}), mode=MODE)
 
-    def on_val_step_end(self, *args, outputs: dict = None, **kwargs):
-        MODE = "val"
-        # ----- METRIC UPDATES -----
-        tracker = self.model.tracker
-        loss = outputs["loss"]
-        tracker.track_loss(loss, mode=MODE)
-        tracker.track_metrics(outputs.get("metrics", {}), mode=MODE)
 
-    def on_train_epoch_start(self):
-        self.model.train()
-        self.model.metrics.reset()
-        self.model.tracker.train.reset()
-
-    def on_val_epoch_start(self):
-        self.model.eval()
-        self.model.metrics.reset()
-        self.model.tracker.val.reset()
 
 
 class ModelCheckpoint(Callback):
@@ -76,7 +47,3 @@ class ModelCheckpoint(Callback):
         self._dst = path / filename
         self.save_extra = save_extra
 
-    def on_epoch_end(self):
-        epoch = self.model.tracker.current_epoch
-        path = f"{self._dst}_epoch={epoch}_.pt"
-        self.model.save(path, save_extra=self.save_extra)

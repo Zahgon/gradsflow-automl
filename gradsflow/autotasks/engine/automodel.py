@@ -132,49 +132,5 @@ class AutoModel(BaseAutoModel, ABC):
             resume bool: Whether to resume the training or not.
             finetune bool: Whether to train the whole model or only finetune head layer.
         """
+        pass
 
-        trainer_config = trainer_config or {}
-        ray_config = ray_config or {}
-
-        search_space = self._create_search_space()
-        trainable = self.backend.optimization_objective
-
-        resources_per_trial = {}
-        if gpu:
-            resources_per_trial["gpu"] = gpu
-        if cpu:
-            resources_per_trial["cpu"] = cpu
-
-        mode = mode or "max"
-        timeout_stopper = tune.stopper.TimeoutStopper(self.timeout)
-        logger.info(
-            "tuning _search_space with metric = {} and model = {}".format(
-                self.optimization_metric,
-                mode,
-            )
-        )
-        analysis = tune.run(
-            tune.with_parameters(trainable, trainer_config=trainer_config, finetune=finetune),
-            name=name,
-            num_samples=self.n_trials,
-            metric=self.optimization_metric,
-            mode=mode,
-            config=search_space,
-            resources_per_trial=resources_per_trial,
-            resume=resume,
-            stop=timeout_stopper,
-            checkpoint_at_end=True,
-            **ray_config,
-        )
-        self.analysis = analysis
-        self.model = self._get_best_model(analysis)
-
-        logger.info(f"🎉 Best hyperparameters found were: {analysis.best_config}")
-        return analysis
-
-    def _get_best_model(self, analysis):
-        best_model = self.build_model(self.analysis.best_config)
-        best_ckpt_path = analysis.best_checkpoint
-        best_ckpt_path = best_ckpt_path + "/filename"
-        best_model = best_model.load_from_checkpoint(best_ckpt_path)
-        return best_model

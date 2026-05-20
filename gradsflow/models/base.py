@@ -44,13 +44,7 @@ class Base:
     def __call__(self, x):
         return self.forward(x)
 
-    @property
-    def learner(self) -> Union[nn.Module, Any]:
-        return self._learner
 
-    @learner.setter
-    def learner(self, learner):
-        self._learner = learner
 
     @staticmethod
     def _get_loss(loss: Union[str, Callable], loss_config: dict) -> Optional[Callable]:
@@ -80,16 +74,8 @@ class Base:
             raise NotImplementedError(f"Unknown optimizer {optimizer}")
         return optimizer_fn
 
-    def assert_compiled(self):
-        if not self._compiled:
-            raise UserWarning("Model not compiled yet! Please call `model.compile(...)` first.")
 
-    @torch.no_grad()
-    def predict(self, x):
-        return self.learner(x)
 
-    def forward(self, x):
-        return self.learner(x)
 
     # skipcp: PTC-W0049
     def backward(self, loss): ...
@@ -119,16 +105,6 @@ class BaseModel(Base):
         self._set_accelerator(device, strategy, precision, num_nodes, use_accelerator, accelerator_config)
         self._learner = learner
 
-    def _set_accelerator(
-        self, device: Optional[str], strategy, precision, num_nodes, use_accelerate: bool, accelerator_config: dict
-    ):
-        if use_accelerate:
-            self._accelerator = Fabric(
-                accelerator=device, strategy=strategy, precision=precision, num_nodes=num_nodes, **accelerator_config
-            )
-            self.device = self._accelerator.device
-        else:
-            self.device = device or default_device()
 
     def setup(self, learner: Union[nn.Module, List[nn.Module]], *optimizers):
         if not self._accelerator:
@@ -137,10 +113,7 @@ class BaseModel(Base):
 
     def backward(self, loss: torch.Tensor):
         """model.backward(loss)"""
-        if not self._accelerator:
-            loss.backward()
-        else:
-            self._accelerator.backward(loss)
+        pass
 
     def eval(self):
         """Set learner to eval mode for validation"""
@@ -149,14 +122,8 @@ class BaseModel(Base):
 
     def train(self):
         """Set learner to training mode"""
-        self.learner.requires_grad_(True)
-        self.learner.train()
+        pass
 
     def save(self, path: str, save_extra: bool = False):
         """save model"""
-        model = self.learner
-        if save_extra:
-            model = {"model": self.learner, "tracker": self.tracker}
-        # TODO: save model to cloud
-        with smart_open.open(path, "wb") as f:
-            torch.save(model, f)
+        pass

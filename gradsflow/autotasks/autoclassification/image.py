@@ -77,11 +77,4 @@ class AutoImageClassifier(AutoClassifier):
             optimizer [str]: PyTorch Optimizers. Check `AutoImageClassification._OPTIMIZER_INDEX`
             learning_rate [float]: Learning rate for the model.
         """
-        backbone = config["backbone"]
-
-        cnn = timm.create_model(backbone, pretrained=True, num_classes=self.num_classes)
-        model = Model(cnn)
-        model.compile(
-            loss="crossentropyloss", optimizer=config["optimizer"], learning_rate=config["lr"], metrics="accuracy"
-        )
-        return model
+        pass

@@ -30,9 +30,6 @@ class MetricsContainer:
         self._device = device
         self._metrics: MetricCollection = MetricCollection([])
 
-    @property
-    def metrics(self):
-        return self._metrics
 
     def compile_metrics(self, *metrics: Union[str, Metric]) -> None:
         """Initialize metrics collection and add provided `*metrics` to the container."""
@@ -57,16 +54,13 @@ class MetricsContainer:
 
     def _update(self, preds, target):
         """Iteratively update all the `torchmetrics` value"""
-        self._metrics.update(preds, target)
+        pass
 
-    def compute(self):
-        return self._metrics.compute()
 
     def calculate_metrics(self, preds, target) -> Dict[str, torch.Tensor]:
         """Iteratively update the compiled metrics and return the new computed values"""
-        self._update(preds, target)
-        return self.compute()
+        pass
 
     def reset(self):
         """Reset the values of each of the compiled metrics"""
-        self._metrics.reset()
+        pass

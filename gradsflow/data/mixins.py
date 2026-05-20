@@ -23,25 +23,9 @@ class DataMixin:
     OUTPUT_KEY = 1  # other common values - target, ground
     device = default_device()
 
-    def fetch_inputs(self, data: Union[List, Dict]):
-        return data[self.INPUT_KEY]
 
-    def fetch_target(self, data: Union[List, Dict]):
-        return data[self.OUTPUT_KEY]
 
     @classmethod
     def send_to_device(cls, data: Union[List, Dict, Tuple, torch.Tensor, int, float]):
         """Send data to be device"""
-        if isinstance(data, (int, float, str)):
-            return data
-
-        if isinstance(data, torch.Tensor):
-            return data.to(cls.device)
-
-        if isinstance(data, (list, tuple)):
-            return list(map(cls.send_to_device, data))
-        if isinstance(data, dict):
-            return {k: cls.send_to_device(v) for k, v in data.items()}
-        raise NotImplementedError(
-            f"send_to_device is not implemented for data of type {type(data)}! Please raise an issue/pr"
-        )
+        pass

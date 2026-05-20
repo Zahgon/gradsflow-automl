@@ -41,46 +41,12 @@ class ProgressCallback(Callback):
         self.train_prog_bar = None
         self.val_prog_bar = None
 
-    def on_fit_start(self):
-        self.progress.start()
-        epochs = self.model.tracker.max_epochs
-        completed = self.model.tracker.current_epoch
-        self.fit_prog = self.progress.add_task("[red]Progress", total=epochs, completed=completed)
 
-    def on_fit_end(self):
-        self.progress.stop()
 
-    def on_epoch_end(self):
-        self.progress.update(self.fit_prog, advance=1)
 
-    def on_train_epoch_start(self):
-        n = self.model.autodataset.dataloader_length["train"]
-        self.train_prog_bar = self.progress.add_task("[green]Learning", total=n)
 
-    def on_train_epoch_end(self, *args, **kwargs):
-        self.progress.remove_task(self.train_prog_bar)
-        self.table_column.renderable = self.model.tracker.create_table()
 
-    def on_train_step_end(self, *args, **kwargs):
-        self.progress.update(self.train_prog_bar, advance=1)
-        self.table_column.renderable = self.model.tracker.create_table()
 
-    def on_val_epoch_start(self):
-        val_len = self.model.autodataset.dataloader_length["val"]
-        if val_len is None:
-            return
-        self.val_prog_bar = self.progress.add_task("[blue]Validating...", total=val_len)
 
-    def on_val_epoch_end(self, *args, **kwargs):
-        val_dl = self.model.autodataset.val_dataloader
-        if not val_dl:
-            return
-        self.table_column.renderable = self.model.tracker.create_table()
-        self.progress.remove_task(self.val_prog_bar)
 
-    def on_val_step_end(self, *args, **kwargs):
-        self.progress.update(self.val_prog_bar, advance=1)
-        self.table_column.renderable = self.model.tracker.create_table()
 
-    def clean(self):
-        self.progress.stop()

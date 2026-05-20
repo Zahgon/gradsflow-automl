@@ -37,24 +37,8 @@ def report_checkpoint_callback(metrics: Optional[dict] = None, filename: Optiona
 class TorchTuneCheckpointCallback(Callback):
     _name = "TorchTuneCheckpointCallback"
 
-    def on_epoch_end(self):
-        epoch = self.model.tracker.current_epoch
-
-        with tune.checkpoint_dir(epoch) as checkpoint_dir:
-            path = os.path.join(checkpoint_dir, "filename")
-            self.model.save(path)
 
 
 class TorchTuneReport(Callback):
     _name = "TorchTuneReport"
 
-    def on_epoch_end(self):
-        val_loss = self.model.tracker.val_loss
-        train_loss = self.model.tracker.train_loss
-        val_tracker = self.model.tracker.train.metrics
-        train_tracker = self.model.tracker.val.metrics
-
-        train_metrics = {"train_" + k.lower(): v.avg for k, v in train_tracker.items()}
-        val_metrics = {"val_" + k.lower(): v.avg for k, v in val_tracker.items()}
-
-        tune.report(val_loss=val_loss, train_loss=train_loss, **train_metrics, **val_metrics)

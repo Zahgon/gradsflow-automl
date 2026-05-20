@@ -67,81 +67,10 @@ class CometCallback(Callback):
         self._train_prefix = "train"
         self._val_prefix = "val"
 
-    @staticmethod
-    @requires("comet_ml", "CometCallback requires comet_ml to be installed!")
-    def _create_experiment(
-        project_name: str,
-        workspace: str,
-        offline: bool = False,
-        api_key: Optional[str] = None,
-        experiment_id: Optional[str] = None,
-        **kwargs,
-    ) -> "BaseExperiment":
-        from comet_ml import (
-            ExistingExperiment,
-            ExistingOfflineExperiment,
-            Experiment,
-            OfflineExperiment,
-        )
 
-        if offline:
-            if experiment_id:
-                experiment = ExistingOfflineExperiment(
-                    project_name=project_name, workspace=workspace, previous_experiment=experiment_id, **kwargs
-                )
-            else:
-                experiment = OfflineExperiment(project_name=project_name, workspace=workspace, **kwargs)
-        else:
-            if experiment_id:
-                experiment = ExistingExperiment(
-                    project_name=project_name,
-                    workspace=workspace,
-                    api_key=api_key,
-                    previous_experiment=experiment_id,
-                    **kwargs,
-                )
-            else:
-                experiment = Experiment(project_name=project_name, workspace=workspace, api_key=api_key, **kwargs)
-        return experiment
 
-    def on_fit_start(self):
-        self.experiment.set_model_graph(self.model.learner)
-        self.experiment.log_code(self._code_file)
 
-    def on_train_epoch_start(
-        self,
-    ):
-        self.experiment.train()
 
-    def on_val_epoch_start(
-        self,
-    ):
-        self.experiment.validate()
 
-    def _step(self, prefix: str, outputs: dict):
-        step = self.model.tracker.mode(prefix).steps
-        loss = outputs["loss"].item()
-        self.experiment.log_metrics(outputs.get("metrics", {}), step=step, prefix=prefix)
-        self.experiment.log_metric(f"{prefix}_step_loss", loss, step=step)
 
-    def on_train_step_end(self, outputs: dict = None, **_):
-        self._step(prefix=self._train_prefix, outputs=outputs)
 
-    def on_val_step_end(self, outputs: dict = None, **_):
-        self._step(prefix=self._val_prefix, outputs=outputs)
-
-    def on_epoch_end(self):
-        epoch = self.model.tracker.current_epoch
-        train_loss = self.model.tracker.train_loss
-        train_metrics = self.model.tracker.train_metrics
-        val_loss = self.model.tracker.val_loss
-        val_metrics = self.model.tracker.val_metrics
-
-        self.experiment.train()
-        self.experiment.log_metric("train_epoch_loss", train_loss, epoch=epoch)
-        self.experiment.log_metrics(train_metrics, epoch=epoch, prefix=self._train_prefix)
-
-        self.experiment.validate()
-        self.experiment.log_metric("val_epoch_loss", val_loss, epoch=epoch)
-        self.experiment.log_metrics(val_metrics, epoch=epoch, prefix=self._val_prefix)
-        self.experiment.log_epoch_end(epoch)

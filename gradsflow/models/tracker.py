@@ -64,36 +64,14 @@ class Tracker(BaseTracker):
 
         raise KeyError(f"key {key} is not implemented!")
 
-    @property
-    def train_loss(self):
-        return self.train.loss.avg
 
-    @property
-    def val_loss(self):
-        return self.val.loss.avg
 
-    @property
-    def train_metrics(self) -> GDict:
-        return self.train.metrics
 
-    @property
-    def val_metrics(self) -> GDict:
-        return self.val.metrics
 
-    def mode(self, mode) -> TrackingValues:
-        if mode == "train":
-            return self.train
-        if mode == "val":
-            return self.val
-
-        raise KeyError(f"mode {mode} is not implemented!")
 
     def _append_logs(self, key, value):
         """Append Key Value pairs to `Tracker.logs`"""
-        # TODO: accept a list of keys and values as well.
-        epoch = self.current_epoch
-        data = {"current_epoch": epoch, key: to_item(value)}
-        self.logs.append(data)
+        pass
 
     def track_loss(self, loss: float, mode: str):
         """Tracks loss by adding to `Tracker.logs` and maintaining average loss in a single Epoch with `TrackingValues`.
@@ -102,11 +80,7 @@ class Tracker(BaseTracker):
             loss: Step Loss
             mode: can be train | val
         """
-        loss = to_item(loss)
-        value_tracker = self.mode(mode)
-        value_tracker.update_loss(loss)
-        key = mode + "/" + "loss"
-        self._append_logs(key, loss)
+        pass
 
     def track_metrics(self, metric: Dict[str, float], mode: str):
         """Tracks metrics by adding to `Tracker.logs` and maintaining average metric in a single Epoch with `TrackingValues`.
@@ -115,43 +89,9 @@ class Tracker(BaseTracker):
             metric: Step metric
             mode: can be train | val
         """
-        value_tracker = self.mode(mode)
+        pass
 
-        # Track values that averages with epoch
-        value_tracker.update_metrics(metric)
-
-        # _append_logs value for each step in a dict
-        for k, v in metric.items():
-            k = mode + "/" + k
-            self._append_logs(k, v)
-
-    def create_table(self) -> Table:
-        headings = ["i", "train/loss"]
-        row = [self.current_epoch, self.train_loss]
-
-        if self.val.loss.computed:
-            headings.append("val/loss")
-            row.append(self.val_loss)
-
-        for metric_name, value in self.train_metrics.items():
-            headings.append("train/" + metric_name)
-            row.append(value.avg)
-
-        for metric_name, value in self.val_metrics.items():
-            headings.append("val/" + metric_name)
-            row.append(value.avg)
-
-        row = list(map(lambda x: f"{x: .3f}" if isinstance(x, float) else str(x), row))
-        table = Table(*headings, expand=True, box=box.SIMPLE)
-        table.add_row(*row)
-        return table
 
     def reset(self):
         """Resets epochs, logs and train & val `TrackingValues`."""
-        logger.debug("Reset Tracker")
-        self.max_epochs = 0
-        self.current_epoch = 0
-        self.steps_per_epoch = None
-        self.train = TrackingValues()
-        self.val = TrackingValues()
-        self.logs = []
+        pass

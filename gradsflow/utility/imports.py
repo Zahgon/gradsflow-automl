@@ -24,14 +24,5 @@ def is_installed(module_name: str) -> bool:
 
 
 def requires(package_name: str, err_msg: Optional[str] = None):
-    def inner_fn(func):
-        @functools.wraps(func)
-        def wrapper(*args, **kwargs):
-            msg = err_msg or f"{package_name} Module must be installed to use!"
-            if not is_installed(package_name):
-                raise ModuleNotFoundError(msg)
-            return func(*args, **kwargs)
-
-        return wrapper
 
     return inner_fn

@@ -65,51 +65,8 @@ class Backend:
         self.max_epochs = max_epochs
         self.max_steps = max_steps
 
-    def _gf_objective(self, search_space: Dict, trainer_config: Dict, **_):
-        autodataset = self.autodataset
-        model = self.model_builder(search_space)
-        tracker = model.fit(
-            autodataset=autodataset,
-            steps_per_epoch=self.max_steps,
-            callbacks=trainer_config.get("callback_runner", ("tune_checkpoint", "tune_report")),
-            show_progress=False,
-            **trainer_config,
-        )
-        return tracker
 
     # noinspection PyTypeChecker
-    def _lightning_objective(
-        self, config: Dict, trainer_config: Dict, gpu: Optional[float] = 0, finetune: bool = False
-    ):
-        val_check_interval = 1.0
-        if self.max_steps:
-            val_check_interval = max(self.max_steps - 1, 1.0)
-
-        datamodule = self.autodataset.datamodule
-        model = self.model_builder(config)
-
-        trainer_cls = FlashTrainer if isinstance(model, Task) else PLTrainer
-
-        trainer: "L.Trainer" = trainer_cls(
-            logger=True,
-            accelerator="auto",
-            devices="auto",
-            max_epochs=self.max_epochs,
-            max_steps=self.max_steps,
-            callbacks=[report_checkpoint_callback()],
-            val_check_interval=val_check_interval,
-            **trainer_config,
-        )
-
-        hparams = dict(model=model.hparams)
-        trainer.logger.log_hyperparams(hparams)
-        if finetune:
-            trainer.finetune(model, datamodule=datamodule)
-        else:
-            trainer.fit(model, datamodule=datamodule)
-
-        logger.debug(trainer.callback_metrics)
-        return trainer.callback_metrics[self.optimization_metric].item()
 
     def optimization_objective(
         self, config: dict, trainer_config: dict, finetune: bool = False, gpu: Optional[float] = 0.0
@@ -122,10 +79,4 @@ class Backend:
             trainer_config dict: configurations passed directly to Lightning Trainer.
             gpu Optional[float]: GPU per trial
         """
-        if self.backend_type == BackendType.lightning.value:
-            return self._lightning_objective(config, trainer_config=trainer_config, gpu=gpu, finetune=finetune)
-
-        if self.backend_type in (BackendType.gf.value,):
-            return self._gf_objective(config, trainer_config=trainer_config, gpu=gpu, finetune=finetune)
-
-        raise NotImplementedError(f"Trainer not implemented for backend_type: {self.backend_type}")
+        pass

@@ -32,8 +32,6 @@ class ComplexObject:
     def append(self, value: Any):
         self.values.append(ray.put(value))
 
-    def get_complex_object(self, idx):
-        return ray.get(self.values[idx])
 
     def to_choice(self) -> Domain:
         """converts to ray.tune Domain"""
@@ -80,18 +78,11 @@ class Tuner:
         Returns:
             `ComplexObject`
         """
-        complex_object = ComplexObject()
-        for _, v in enumerate(values):
-            complex_object.append(v)
-
-        object_choice = complex_object.to_choice()
-        self._search_space[key] = object_choice
-        self._complex_objects[key] = complex_object
-        return complex_object
+        pass
 
     def scalar(self, key: str, value):
         """This sets a scalar value and will not be used for tuning"""
-        self._search_space[key] = value
+        pass
 
     def choice(self, key: str, *values) -> Domain:
         """Tune for categorical values"""
@@ -99,31 +90,16 @@ class Tuner:
         self._search_space[key] = x
         return x
 
-    def loguniform(self, key: str, lower: float, upper: float, base: float = 10) -> Domain:
-        x = tune.loguniform(lower, upper, base)
-        self._search_space[key] = x
-        return x
 
     def union(self, tuner: "Tuner") -> "Tuner":
         """Inplace Merge of two Tuners"""
-        self._search_space.update(tuner._search_space)
-        self._complex_objects.update(tuner._complex_objects)
-        return self
+        pass
 
-    @staticmethod
-    def merge(*tuners: "Tuner") -> "Tuner":
-        final_tuner = Tuner()
-        for t in tuners:
-            final_tuner.union(t)
-        return final_tuner
 
-    @property
-    def value(self) -> Dict[str, Domain]:
-        return self._search_space
 
     def get_complex_object(self, key: str, idx: int):
         """Get registered complex object value from key at given index"""
-        return self._complex_objects[key].get_complex_object(idx)
+        pass
 
     def get(self, key: str) -> Union[Domain, ComplexObject]:
         if key in self._complex_objects:

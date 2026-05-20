@@ -81,11 +81,6 @@ class Model(BaseModel, DataMixin):
         self.disable_auto_optimization = False
         self.metrics: MetricsContainer = MetricsContainer(self.device)
 
-    def forward_once(self, x) -> torch.Tensor:
-        self.callback_runner.on_forward_start()
-        x = self.forward(x)
-        self.callback_runner.on_forward_end()
-        return x
 
     def compile(
         self,
@@ -135,90 +130,28 @@ class Model(BaseModel, DataMixin):
         self.metrics.compile_metrics(*listify(metrics))
         self._compiled = True
 
-    def step(self, batch: Union[List[torch.Tensor], Dict[Any, torch.Tensor]]) -> Dict[str, torch.Tensor]:
-        inputs = self.fetch_inputs(batch)
-        target = self.fetch_target(batch)
-        logits = self.forward_once(inputs)
-        loss = self.loss(logits, target)
-        return {"loss": loss, "metrics": self.metrics.calculate_metrics(logits, target)}
 
-    def train_step(self, batch: Union[List[torch.Tensor], Dict[Any, torch.Tensor]]) -> Dict[str, torch.Tensor]:
-        return self.step(batch)
 
-    def val_step(self, batch: Union[List[torch.Tensor], Dict[Any, torch.Tensor]]) -> Dict[str, torch.Tensor]:
-        return self.step(batch)
 
     def train_one_epoch(self, train_dataloader):
         """Train model for a single epoch with `train_dataloader`. `CallbackRunner` will call
         `on_train_step_*` method for each training step.
         Training will break if `step >= steps_per_epoch`.
         """
-        tracker = self.tracker
-        steps_per_epoch = tracker.steps_per_epoch
-
-        for step, batch in enumerate(train_dataloader):
-            tracker.global_step += 1
-            tracker.train.steps = step
-            # ----- TRAIN STEP -----
-            self.callback_runner.on_train_step_start()
-            outputs = self.train_step(batch)
-            self.callback_runner.on_train_step_end(data=batch, outputs=outputs)
-            if self.TEST:
-                break
-            if steps_per_epoch and step >= steps_per_epoch:
-                break
+        pass
 
     def val_one_epoch(self, val_dataloader):
         """Validate model for a single epoch with `val_dataloader`. `CallbackRunner` will call
         `on_val_step_*` method for each validation step.
         """
-        tracker = self.tracker
-        for step, batch in enumerate(val_dataloader):
-            tracker.val.steps = step
-            # ----- VAL STEP -----
-            self.callback_runner.on_val_step_start()
-            outputs = self.val_step(batch)
-            self.callback_runner.on_val_step_end(data=batch, outputs=outputs)
-            if self.TEST:
-                break
+        pass
 
-    def _train_epoch_with_event(self):
-        train_dataloader = self.autodataset.train_dataloader
-        # ----- TRAIN -----
-        self.callback_runner.on_train_epoch_start()
-        self.train_one_epoch(train_dataloader)
-        self.callback_runner.on_train_epoch_end()
 
-    def _val_epoch_with_event(self):
-        autodataset = self.autodataset
-        if not autodataset.val_dataloader:
-            return
-        val_dataloader = self.autodataset.val_dataloader
-        # ------ VALIDATE -----
-        self.callback_runner.on_val_epoch_start()
-        self.val_one_epoch(val_dataloader)
-        self.callback_runner.on_val_epoch_end()
 
     def epoch(self):
         """Train & Validate Model for specified number of epochs with `on_epoch_*` callback method."""
-        current_epoch, max_epochs = self.tracker.current_epoch, self.tracker.max_epochs
+        pass
 
-        for epoch in range(current_epoch, max_epochs):
-            # ----- EPOCH -----
-            self.callback_runner.on_epoch_start()
-            self._train_epoch_with_event()
-            self._val_epoch_with_event()
-            self.callback_runner.on_epoch_end()
-
-            self.tracker.current_epoch = epoch + 1  # update epoch
-
-            if self.TEST:
-                break
-
-    def _fit_with_event(self):
-        self.callback_runner.on_fit_start()
-        self.callback_runner.with_event("epoch", self.epoch, EpochCancel)
-        self.callback_runner.on_fit_end()
 
     def fit(
         self,
@@ -252,44 +185,5 @@ class Model(BaseModel, DataMixin):
         Returns:
             Tracker object
         """
-        self.assert_compiled()
-        self.autodataset = autodataset
-        self.autodataset.setup_data(self._accelerator)
+        pass
 
-        if not resume:
-            self.tracker.reset()
-
-        if show_progress:
-            self.callback_runner.append(ProgressCallback(self, progress_kwargs))
-
-        callback_list = listify(callbacks)
-        for callback in callback_list:
-            self.callback_runner.append(callback)
-
-        self.tracker.steps_per_epoch = steps_per_epoch
-        self.tracker.max_epochs = max_epochs
-
-        try:
-            self.callback_runner.with_event("fit", self._fit_with_event, FitCancel)
-        except KeyboardInterrupt:
-            logger.warning("Keyboard interruption detected")
-        finally:
-            self.callback_runner.clean(keep="TrainEvalCallback")
-
-        return self.tracker
-
-    @staticmethod
-    def load_from_checkpoint(checkpoint) -> "Model":
-        data = torch.load(checkpoint)
-
-        tracker = None
-        if isinstance(data, dict):
-            learner = data["model"]
-            tracker = data["tracker"]
-        else:
-            learner = data
-
-        model = Model(learner)
-        if tracker:
-            model.tracker = tracker
-        return model

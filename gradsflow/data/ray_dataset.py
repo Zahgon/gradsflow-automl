@@ -38,17 +38,14 @@ class RayDataset(IterableDataset):
         Time complexity: O(dataset size / parallelism)
 
         See https://docs.ray.io/en/latest/data/dataset.html#transforming-datasets"""
-        self.ds = self.ds.map(func, *args, **kwargs)
+        pass
 
     def map_batch_(self, func, batch_size: int = 2, **kwargs) -> None:
         """Inplace Map for ray.data
         Time complexity: O(dataset size / parallelism)
         See https://docs.ray.io/en/latest/data/dataset.html#transforming-datasets"""
-        self.ds = self.ds.map_batches(func, batch_size=batch_size, **kwargs)
+        pass
 
-    @property
-    def input_files(self):
-        return self.ds.input_files()
 
 
 class RayImageFolder(RayDataset):
@@ -68,18 +65,7 @@ class RayImageFolder(RayDataset):
         super().__init__(path)
         self.transform = transform
 
-    @staticmethod
-    def file_to_class(files: Union[str, List]):
-        file_list = []
-        if isinstance(files, (tuple, list)):
-            for file in files:
-                file_list.append(file.split("/")[-2])
-            return file_list
-        return files.split("/")[-2]
 
-    def find_classes(self) -> List[str]:
-        files = self.input_files
-        return sorted(list(set(map(self.file_to_class, files))))
 
     def __iter__(self):
         for data in self.ds.iter_rows():

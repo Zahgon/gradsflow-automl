@@ -47,6 +47,3 @@ class EmissionTrackerCallback(Callback):
 
         super().__init__(model=None)
 
-    def on_fit_end(self):
-        emissions: float = self._emission_tracker.stop()
-        logger.info(f"Emissions: {emissions} kg")

@@ -86,20 +86,10 @@ class AverageMeter:
         self.count: Optional[int] = None
         self.reset()
 
-    def reset(self):
-        self.val = 0
-        self.avg = 0
-        self.sum = 0
-        self.count = 0
 
     def update(self, val, n=1):
         """Updates the average meter value with new data. It also converts `torch.Tensor` to primitive datatype."""
-        self.computed = True
-        val = to_item(val)
-        self.val = val
-        self.sum += val * n
-        self.count += n
-        self.avg = self.sum / self.count
+        pass
 
 
 def to_item(data: Any) -> Union[int, float, str, np.ndarray, Dict]:
@@ -141,12 +131,3 @@ def filter_list(arr: List[str], pattern: Optional[str] = None) -> List[str]:
 
 
 class GDict(dict):
-    def to_dict(self):
-        clone = self.copy()
-        for k in clone.keys():
-            value = clone[k]
-            try:
-                clone[k] = dataclasses.asdict(value)
-            except TypeError:
-                continue
-        return clone

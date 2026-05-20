@@ -20,8 +20,6 @@ if typing.TYPE_CHECKING:
     from gradsflow.models.model import Model
 
 
-def dummy(x=None, **__):
-    return x
 
 
 # TODO: set self.MODE in each callback stage train | val
@@ -34,25 +32,12 @@ class Callback(ABC):
     def __init__(self, model: Optional["Model"] = None):
         self.model = model
 
-    @property
-    def name(self) -> str:
-        return self._name
 
     def with_event(self, event_type: str, func: Callable, exception, final_fn: Callable = dummy):
         """Calls a function with event wrapped around. Inspired from FastAI.
         Ref: https://github.com/fastai/fastai/blob/6e44b354f4d12bdfa2c9530f38f851c54a05764d/fastai/learner.py#L162
         """
-        assert event_type in self._events, f"event_type is {event_type} but should be {self._events}"
-        start_event = f"on_{event_type}_start"
-        end_event = f"on_{event_type}_end"
-        cancel_event = f"on_{event_type}_cancel"
-        try:
-            getattr(self, start_event)()
-            func()
-        except exception:
-            getattr(self, cancel_event)()
-        getattr(self, end_event)()
-        final_fn()
+        pass
 
     def on_fit_start(self):
         """Called on each `model.fit(...)`"""

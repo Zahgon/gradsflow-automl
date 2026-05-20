@@ -52,26 +52,12 @@ class TrackingValues:
         self.metrics = GDict()
         self.loss = AverageMeter(name="loss")
 
-    def update_loss(self, loss: float):
-        assert isinstance(loss, (int, float, np.ndarray)), f"loss must be int | float | np.ndarray but got {type(loss)}"
-        self.step_loss = loss
-        self.loss.update(loss)
 
     def update_metrics(self, metrics: Dict[str, float]):
         """Update `TrackingValues` metrics. mode can be train or val"""
-        # Track values that averages with epoch
-        for key, value in metrics.items():
-            try:
-                self.metrics[key].update(value)
-            except KeyError:
-                self.metrics[key] = AverageMeter(name=key)
-                self.metrics[key].update(value)
+        pass
 
-    def to_dict(self) -> dict:
-        return asdict(self)
 
     def reset(self):
         """Values are Reset on start of each `on_*_epoch_start`"""
-        self.loss.reset()
-        for _, metric in self.metrics.items():
-            metric.reset()
+        pass

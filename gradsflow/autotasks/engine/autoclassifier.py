@@ -73,10 +73,6 @@ class AutoClassifier(AutoModel):
 
         self.num_classes = num_classes
 
-    def forward(self, x):
-        if not self.model:
-            raise UserWarning("model not initialized yet, run `hp_tune()` first.")
-        return self.model(x)
 
     # noinspection PyTypeChecker
     def _create_search_space(self) -> Dict[str, str]:
@@ -85,15 +81,7 @@ class AutoClassifier(AutoModel):
         Returns:
              key-value pair of `ray.tune` _search_space
         """
-        trial_backbone = tune.choice(self.suggested_backbones)
-        trial_lr = tune.loguniform(*self.suggested_lr)
-        trial_optimizer = tune.choice(self.suggested_optimizers)
-        hparams = {
-            "backbone": trial_backbone,
-            "lr": trial_lr,
-            "optimizer": trial_optimizer,
-        }
-        return hparams
+        pass
 
     @abstractmethod
     def build_model(self, config: dict) -> torch.nn.Module:
